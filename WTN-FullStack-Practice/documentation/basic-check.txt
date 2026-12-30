@@ -1,0 +1,31 @@
+POST /students 201 {
+  studentId: 1,
+  studentName: 'Leela',
+  department: 'CSE',
+  email: 'leela@example.org',
+  marks: 88
+}
+GET /students 200 [
+  {
+    studentId: 1,
+    studentName: 'Leela',
+    department: 'CSE',
+    email: 'leela@example.org',
+    marks: 88
+  }
+]
+GET /students/1 200 {
+  studentId: 1,
+  studentName: 'Leela',
+  department: 'CSE',
+  email: 'leela@example.org',
+  marks: 88
+}
+PUT /students/1 200 {
+  studentId: 1,
+  studentName: 'Leela',
+  department: 'CSE',
+  email: 'leela@example.org',
+  marks: 95
+}
+DELETE /students/1 204 

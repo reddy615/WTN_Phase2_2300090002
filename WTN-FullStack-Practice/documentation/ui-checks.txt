@@ -1,0 +1,2 @@
+PASS React validation, create, search, update and delete
+PASS Angular filter, view, create, update, delete and form toggle

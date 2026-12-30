@@ -1,0 +1,26 @@
+<a routerLink="/students">← Student list</a>
+<h1>{{id?'Edit student':'Student registration'}}</h1>
+<section>
+@if(!id){<button mat-button (click)="template=!template;error=''">Use {{template?'reactive':'template-driven'}} form</button>}
+@if(template){
+<form #f="ngForm" (ngSubmit)="save(f)">
+  <label>Student name<input name="studentName" [(ngModel)]="entry.studentName" minlength="2" required></label>
+  <label>Roll number<input name="rollNumber" [(ngModel)]="entry.rollNumber" pattern="[A-Za-z0-9\-]{2,20}" required></label>
+  <label>Email<input name="email" type="email" [(ngModel)]="entry.email" email required></label>
+  <label>Department<input name="department" [(ngModel)]="entry.department" required></label>
+  <label>Gender<input name="gender" [(ngModel)]="entry.gender" required></label>
+  <label>Marks<input name="marks" type="number" min="0" max="100" [(ngModel)]="entry.marks" required></label>
+  @if(f.invalid&&f.submitted){<p role="alert">Use a valid email, 2–20 character roll number and marks between 0 and 100.</p>}
+  <button mat-flat-button [disabled]="busy">Save student</button>
+</form>
+}@else{
+<form [formGroup]="form" (ngSubmit)="save()">
+  @for(field of [['studentName','Student name','Enter at least two characters'],['rollNumber','Roll number','Use 2–20 letters, digits or hyphens'],['email','Email','Enter a valid email'],['department','Department','Required'],['gender','Gender','Required'],['marks','Marks','Use 0–100']];track field[0]){
+  <mat-form-field appearance="outline"><mat-label>{{field[1]}}</mat-label>
+    <input matInput [attr.name]="field[0]" [type]="field[0]==='marks'?'number':field[0]==='email'?'email':'text'" [formControlName]="field[0]">
+    <mat-error>{{field[2]}}</mat-error>
+  </mat-form-field>}
+  <button mat-flat-button [disabled]="busy">Save student</button>
+</form>}
+@if(error){<p role="alert">{{error}}</p>}
+</section>

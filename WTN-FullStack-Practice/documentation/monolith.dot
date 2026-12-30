@@ -1,0 +1,15 @@
+digraph Mono {
+ graph [pad=.45,bgcolor="#f8fafc",nodesep=.45,ranksep=.6,fontname="DejaVu Sans",fontsize=20,fontcolor="#163844",label="Campus Desk   /   Monolithic deployment",labelloc=t]
+ node[shape=box,style="rounded,filled",fontname="DejaVu Sans",fontsize=12,fillcolor="white",color="#b9d2da",fontcolor="#163844",margin="0.18,0.14"]
+ edge[color="#52727f",arrowsize=.7]
+ ui[label="React or Angular",fillcolor="#d7f5ed"]
+ subgraph cluster_main {
+ label="One Spring Boot process   ·   8080";fontsize=14;color="#8eabb9";style=rounded;margin=22
+ rest[label="REST controllers + Spring Security",fillcolor="#163844",fontcolor="white"]
+ students[label="Student"];courses[label="Course"];marks[label="Marks"];dept[label="Department"]
+ data[label="Spring Data JPA"]
+ rest -> {students courses marks dept}; {students courses marks dept} -> data;
+ }
+ ui -> rest; db[shape=cylinder,style=filled,fillcolor="#e1f0f3",label="H2 / local demo or MySQL"]
+ data -> db
+}

@@ -1,0 +1,26 @@
+digraph Campus {
+ graph [bgcolor="#f8fafc",pad="0.45",nodesep="0.52",ranksep="0.66",fontname="DejaVu Sans",fontsize=22,fontcolor="#183341",label="Campus Desk   /   Distributed deployment",labelloc=t,splines=polyline]
+ node [fontname="DejaVu Sans",fontsize=12,shape=box,style="rounded,filled",color="#bed6dc",fillcolor="white",fontcolor="#142d3b",margin="0.20,0.14"]
+ edge [color="#567284",fontcolor="#395369",fontname="DejaVu Sans",fontsize=10,arrowsize=.7]
+ ui[label="React   ·   5173      or      Angular   ·   4200",fillcolor="#d7f5ed"]
+ gw[label="Spring Cloud Gateway   ·   8080\nStrip /api and route by service name",fillcolor="#163844",fontcolor="white"]
+ eu[label="Eureka   ·   8761\nService registry",fillcolor="#e2eaff"]
+ {rank=same; gw;eu}
+ ui -> gw[label="  JSON / bearer token"]
+ gw -> eu[label=" discover",style=dashed]
+ student[label="Student Service   ·   8081\nLogin, students, departments"]
+ courses[label="Course Service   ·   8082\nCourse catalogue"]
+ grades[label="Marks Service   ·   8083\nScores and notifications"]
+ {rank=same;courses;student;grades}
+ gw -> student
+ gw -> courses
+ gw -> grades
+ student -> courses [label=" Feign + breaker ",color="#16816e"]
+ kafka[fillcolor="#ffefdb",label="Kafka   ·   9092\nstudent-events"]
+ student -> kafka[label=" after commit"]
+ kafka -> grades[label=" consume"]
+ node [shape=cylinder,style=filled,fillcolor="#e1f0f3"]
+ a[label="MySQL / coursedb"];b[label="MySQL / studentdb"];c[label="MySQL / marksdb"]
+ {rank=same; a;b;c}
+ courses -> a;student -> b; grades -> c
+}

@@ -1,0 +1,12 @@
+Template form rejected 101 marks.
+Template form submitted 100 marks. POST /api/students returned 201.
+StudentCard emitted the selected student to the dashboard.
+Dashboard initialised
+Checking the student dashboard
+Projected content initialised
+Projected content checked
+Table ready
+View checked
+Dashboard destroyed
+Updated input 1
+PASS · Angular template form, child event and lifecycle observations

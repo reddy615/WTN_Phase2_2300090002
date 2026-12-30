@@ -1,0 +1,50 @@
++------------+--------------+------------+-------+
+| student_id | student_name | department | marks |
++------------+--------------+------------+-------+
+|          3 | Isha Nair    | IT         |    96 |
+|          1 | Anika Rao    | CSE        |    92 |
+|          5 | Tara Iyer    | ECE        |    89 |
+|          2 | Dev Mehta    | ECE        |    84 |
+|          4 | Rohan Sen    | CSE        |    73 |
++------------+--------------+------------+-------+
++------+----------+---------------+
+| name | students | average_marks |
++------+----------+---------------+
+| CSE  |        2 |         82.50 |
+| ECE  |        2 |         86.50 |
+| IT   |        1 |         96.00 |
++------+----------+---------------+
++------------+--------------+-------------------+-------------+--------+-------+------------+---------------+
+| student_id | student_name | email             | roll_number | gender | marks | address_id | department_id |
++------------+--------------+-------------------+-------------+--------+-------+------------+---------------+
+|          1 | Anika Rao    | anika@example.org | CS-101      | Female |    92 |          1 |             1 |
+|          2 | Dev Mehta    | dev@example.org   | CS-102      | Male   |    84 |          2 |             2 |
+|          3 | Isha Nair    | isha@example.org  | CS-103      | Female |    96 |          3 |             3 |
+|          5 | Tara Iyer    | tara@example.org  | CS-105      | Female |    89 |          5 |             2 |
++------------+--------------+-------------------+-------------+--------+-------+------------+---------------+
++----+-------+------------------+---------+
+| id | code  | title            | credits |
++----+-------+------------------+---------+
+|  1 | CS101 | Java programming |       4 |
+|  2 | CS203 | Database systems |       3 |
+|  3 | CS310 | Web development  |       4 |
++----+-------+------------------+---------+
++----+------------+-----------+-------+
+| id | student_id | course_id | score |
++----+------------+-----------+-------+
+|  1 |          1 |         1 |    92 |
+|  2 |          2 |         2 |    84 |
+|  3 |          3 |         3 |    96 |
+|  4 |          4 |         1 |    73 |
+|  5 |          5 |         2 |    89 |
++----+------------+-----------+-------+
++------------+---------------------------------------------------------+
+| student_id | message                                                 |
++------------+---------------------------------------------------------+
+|          1 | Anika Rao registered. A marks record can now be added.  |
+|          2 | Dev Mehta registered. A marks record can now be added.  |
+|          3 | Isha Nair registered. A marks record can now be added.  |
+|          4 | Rohan Sen registered. A marks record can now be added.  |
+|          5 | Tara Iyer registered. A marks record can now be added.  |
+|          6 | Lab sample registered. A marks record can now be added. |
++------------+---------------------------------------------------------+

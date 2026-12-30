@@ -1,0 +1,31 @@
+POST /auth/login → 200
+POST /auth/login → 200
+POST /auth/login → 200
+GET /students → 401
+POST /students → 403
+POST /students → 400
+GET /students/9000000 → 404
+GET /students?size=100 → 200
+POST /students → 409
+GET /students/1 → 200
+POST /students → 201
+PUT /students/12 → 200
+DELETE /students/12 → 204
+GET /students?sort=marks&direction=desc&size=2&department=CSE&min=80 → 200
+GET /departments/results → 200
+Department report [
+  { average: 82.5, department: 'CSE', total: 2 },
+  { average: 86.5, department: 'ECE', total: 2 },
+  { average: 96, department: 'IT', total: 1 }
+]
+GET /courses → 200
+GET /marks → 200
+POST /marks → 403
+GET /students/1 → 200
+GET /courses → 200
+GET /marks → 200
+GET /notifications → 200
+Kafka delivery confirmed: Lab sample registered. A marks record can now be added.
+GET /students/1/available-courses → 200
+Course client CLOSED false
+PASS · all requested checks completed

@@ -1,0 +1,46 @@
+(node:2022) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+WTN · First REST exercise
+
+❏ 01 · REST fundamentals
+↳ Register
+  POST http://127.0.0.1:8090/students [201 Created, 304B, 40ms]
+  ✓  HTTP 201
+
+↳ List
+  GET http://127.0.0.1:8090/students [200 OK, 301B, 10ms]
+  ✓  HTTP 200
+
+↳ Retrieve
+  GET http://127.0.0.1:8090/students/2 [200 OK, 299B, 7ms]
+  ✓  HTTP 200
+
+↳ Replace
+  PUT http://127.0.0.1:8090/students/2 [200 OK, 299B, 7ms]
+  ✓  HTTP 200
+
+↳ Delete
+  DELETE http://127.0.0.1:8090/students/2 [204 No Content, 112B, 7ms]
+  ✓  HTTP 204
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │                5 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │                5 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                0 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │                5 │                0 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 189ms                                     │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 542B (approx)                            │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 14ms [min: 7ms, max: 40ms, s.d.: 12ms] │
+└───────────────────────────────────────────────────────────────┘

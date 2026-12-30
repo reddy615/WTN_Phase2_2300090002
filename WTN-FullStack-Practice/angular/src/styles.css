@@ -1,0 +1,140 @@
+html {
+  font:
+    15px/1.5 'Segoe UI',
+    Arial,
+    sans-serif;
+  color: #1a2e4a;
+  background: #f3f6fc;
+}
+body,
+h1,
+h2 {
+  margin: 0;
+}
+mat-toolbar.mat-toolbar {
+  background: #172f52;
+  color: #fff;
+  padding: 0 30px;
+  font-size: 22px;
+  font-weight: 650;
+}
+mat-sidenav-container.mat-drawer-container {
+  min-height: calc(100vh - 64px);
+  background: #f3f6fc;
+}
+mat-sidenav.mat-drawer {
+  background: #fff;
+  border-radius: 0;
+  width: 184px;
+}
+nav {
+  display: grid;
+  padding: 25px;
+  gap: 24px;
+}
+a {
+  color: #174d9c;
+  text-decoration: none;
+  font-weight: 600;
+}
+main {
+  padding: 36px 5%;
+  max-width: 1200px;
+  margin: auto;
+}
+h1 {
+  font-size: 31px;
+  letter-spacing: -1px;
+  margin: 8px 0 24px;
+}
+h2 {
+  margin: 28px 0 12px;
+}
+small,
+footer {
+  color: #53698b;
+}
+section {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #d9e2ef;
+  border-radius: 16px;
+  margin-bottom: 20px;
+}
+.row,
+.cards {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.cards {
+  justify-content: start;
+}
+.card {
+  border: 1px solid #cad8ee;
+  background: white;
+  padding: 18px;
+  display: grid;
+  gap: 7px;
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: left;
+  min-width: 165px;
+  color: inherit;
+}
+.strong {
+  background: #dfecff;
+}
+form,
+label {
+  display: grid;
+  gap: 10px;
+}
+form {
+  max-width: 510px;
+  padding-top: 15px;
+}
+input:not(.mat-mdc-input-element) {
+  padding: 12px;
+  border: 1px solid #a7b7ce;
+  border-radius: 7px;
+  font: inherit;
+}
+.login {
+  max-width: 350px;
+  margin: 8vh auto;
+}
+.scroll {
+  overflow: auto;
+}
+footer {
+  margin-top: 40px;
+}
+th,
+td {
+  white-space: nowrap;
+}
+[role='alert'] {
+  color: #a92142;
+}
+@media (max-width: 680px) {
+  mat-sidenav.mat-drawer {
+    width: 95px;
+  }
+  nav {
+    padding: 10px;
+    gap: 18px;
+    font-size: 14px;
+  }
+  main {
+    padding: 20px 8px;
+  }
+  section {
+    padding: 12px;
+  }
+  h1 {
+    font-size: 24px;
+  }
+}

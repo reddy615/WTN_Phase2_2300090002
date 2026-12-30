@@ -1,0 +1,6 @@
+
+> student-typescript@1.0.0 start
+> tsc --strict --target es2022 --outDir dist students.ts && node dist/students.js
+
+1 · Nila · 74.0 · Pass
+2 · Aarav · 37.3 · Fail · CSE

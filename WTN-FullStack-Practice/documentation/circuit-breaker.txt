@@ -1,0 +1,17 @@
+Before outage
+{"courses":[{"id":1,"code":"CS101","title":"Java programming","credits":4},{"id":2,"code":"CS203","title":"Database systems","credits":3},{"id":3,"code":"CS310","title":"Web development","credits":4}],"state":"CLOSED","fallback":false}
+Course service stopped
+{"fallback":true,"message":"Course catalogue temporarily unavailable. Please retry later.","courses":[],"state":"CLOSED"}
+{"fallback":true,"message":"Course catalogue temporarily unavailable. Please retry later.","courses":[],"state":"OPEN"}
+{"fallback":true,"message":"Course catalogue temporarily unavailable. Please retry later.","courses":[],"state":"OPEN"}
+Course service restarted
+{"fallback":true,"message":"Course catalogue temporarily unavailable. Please retry later.","courses":[],"state":"HALF_OPEN"}
+{"fallback":true,"message":"Course catalogue temporarily unavailable. Please retry later.","courses":[],"state":"OPEN"}
+After registry refresh
+{"courses":[{"id":1,"code":"CS101","title":"Java programming","credits":4},{"id":2,"code":"CS203","title":"Database systems","credits":3},{"id":3,"code":"CS310","title":"Web development","credits":4}],"state":"HALF_OPEN","fallback":false}
+{"courses":[{"id":1,"code":"CS101","title":"Java programming","credits":4},{"id":2,"code":"CS203","title":"Database systems","credits":3},{"id":3,"code":"CS310","title":"Web development","credits":4}],"state":"CLOSED","fallback":false}
+State transition from CLOSED to OPEN
+State transition from OPEN to HALF_OPEN
+State transition from HALF_OPEN to OPEN
+State transition from OPEN to HALF_OPEN
+State transition from HALF_OPEN to CLOSED

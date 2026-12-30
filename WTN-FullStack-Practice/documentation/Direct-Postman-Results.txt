@@ -1,0 +1,143 @@
+newman
+
+Campus Desk | Direct service tests
+
+❏ 01 · Sign in and test permissions
+↳ Anonymous access denied
+  GET http://127.0.0.1:8081/students [401 Unauthorized, 329B, 27ms]
+  ✓  HTTP 401
+
+↳ Login as admin
+  POST http://127.0.0.1:8081/auth/login [200 OK, 552B, 157ms]
+  ✓  HTTP 200
+
+↳ Login as faculty
+  POST http://127.0.0.1:8081/auth/login [200 OK, 561B, 80ms]
+  ✓  HTTP 200
+
+↳ Login as student
+  POST http://127.0.0.1:8081/auth/login [200 OK, 561B, 78ms]
+  ✓  HTTP 200
+
+↳ Student cannot add a course
+  POST http://127.0.0.1:8082/courses [403 Forbidden, 509B, 138ms]
+  ✓  HTTP 403
+
+❏ 02 · Student management
+↳ Create with relationships
+  POST http://127.0.0.1:8081/students [201 Created, 583B, 285ms]
+  ✓  HTTP 201
+
+↳ Reject duplicate
+  POST http://127.0.0.1:8081/students [409 Conflict, 386B, 24ms]
+  ✓  HTTP 409
+
+↳ Reject invalid marks and email
+  POST http://127.0.0.1:8081/students [400 Bad Request, 457B, 30ms]
+  ✓  HTTP 400
+
+↳ Get student
+  GET http://127.0.0.1:8081/students/1 [200 OK, 578B, 28ms]
+  ✓  HTTP 200
+
+↳ Update student
+  PUT http://127.0.0.1:8081/students/1 [200 OK, 578B, 58ms]
+  ✓  HTTP 200
+
+↳ Sort by marks
+  GET http://127.0.0.1:8081/students?sort=marks&direction=desc&page=0&size=5 [200 OK, 1.04kB, 57ms]
+  ✓  HTTP 200
+
+↳ Department, name and score filter
+  GET http://127.0.0.1:8081/students?department=CSE&q=Asha&min=80&sort=studentName [200 OK, 1.05kB, 18ms]
+  ✓  HTTP 200
+
+↳ Departments
+  GET http://127.0.0.1:8081/departments [200 OK, 357B, 12ms]
+  ✓  HTTP 200
+
+↳ JPQL report
+  GET http://127.0.0.1:8081/departments/results [200 OK, 381B, 42ms]
+  ✓  HTTP 200
+
+❏ 03 · Courses and marks
+↳ Create course
+  POST http://127.0.0.1:8082/courses [201 Created, 405B, 234ms]
+  ✓  HTTP 201
+
+↳ List courses
+  GET http://127.0.0.1:8082/courses [200 OK, 402B, 127ms]
+  ✓  HTTP 200
+
+↳ Read course
+  GET http://127.0.0.1:8082/courses/1 [200 OK, 400B, 56ms]
+  ✓  HTTP 200
+
+↳ Edit course
+  PUT http://127.0.0.1:8082/courses/1 [200 OK, 400B, 32ms]
+  ✓  HTTP 200
+
+↳ Faculty grades student
+  POST http://127.0.0.1:8083/marks [201 Created, 385B, 414ms]
+  ✓  HTTP 201
+
+↳ List marks
+  GET http://127.0.0.1:8083/marks [200 OK, 382B, 116ms]
+  ✓  HTTP 200
+
+↳ Read mark
+  GET http://127.0.0.1:8083/marks/1 [200 OK, 380B, 21ms]
+  ✓  HTTP 200
+
+↳ Faculty updates score
+  PUT http://127.0.0.1:8083/marks/1 [200 OK, 380B, 23ms]
+  ✓  HTTP 200
+
+↳ Notifications
+  GET http://127.0.0.1:8083/notifications [200 OK, 336B, 10ms]
+  ✓  HTTP 200
+
+↳ Check circuit state
+  GET http://127.0.0.1:8081/students/breaker [200 OK, 352B, 8ms]
+  ✓  HTTP 200
+
+↳ Request course catalogue
+  GET http://127.0.0.1:8081/students/1/available-courses [200 OK, 455B, 248ms]
+  ✓  HTTP 200
+
+❏ 04 · Remove only the test records
+↳ Delete the mark
+  DELETE http://127.0.0.1:8083/marks/1 [204 No Content, 282B, 17ms]
+  ✓  HTTP 204
+
+↳ Delete the course
+  DELETE http://127.0.0.1:8082/courses/1 [204 No Content, 282B, 18ms]
+  ✓  HTTP 204
+
+↳ Delete the student
+  DELETE http://127.0.0.1:8081/students/1 [204 No Content, 282B, 20ms]
+  ✓  HTTP 204
+
+↳ Confirm missing student
+  GET http://127.0.0.1:8081/students/1 [404 Not Found, 378B, 9ms]
+  ✓  HTTP 404
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                29 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                29 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 0 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                29 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 2.8s                                       │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 3.72kB (approx)                           │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 82ms [min: 8ms, max: 414ms, s.d.: 97ms] │
+└────────────────────────────────────────────────────────────────┘

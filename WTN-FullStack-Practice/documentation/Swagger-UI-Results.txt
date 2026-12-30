@@ -1,0 +1,56 @@
+Campus Desk · Swagger UI exercise
+Student Service on 127.0.0.1, port 8081
+Local H2 data. Executed through Try it out and Execute.
+
+POST /students  →  201
+{
+  "studentId": 2,
+  "studentName": "Meera Sen",
+  "email": "meera1798250943641@example.org",
+  "rollNumber": null,
+  "gender": null,
+  "marks": 88,
+  "address": null,
+  "department": "IT",
+  "courses": []
+}
+GET /students  →  200
+[
+  {
+    "studentId": 2,
+    "studentName": "Meera Sen",
+    "email": "meera1798250943641@example.org",
+    "rollNumber": null,
+    "gender": null,
+    "marks": 88,
+    "address": null,
+    "department": "IT",
+    "courses": []
+  }
+]
+GET /students/2  →  200
+{
+  "studentId": 2,
+  "studentName": "Meera Sen",
+  "email": "meera1798250943641@example.org",
+  "rollNumber": null,
+  "gender": null,
+  "marks": 88,
+  "address": null,
+  "department": "IT",
+  "courses": []
+}
+PUT /students/2  →  200
+{
+  "studentId": 2,
+  "studentName": "Meera Sen",
+  "email": "meera1798250943641@example.org",
+  "rollNumber": null,
+  "gender": null,
+  "marks": 97,
+  "address": null,
+  "department": "IT",
+  "courses": []
+}
+DELETE /students/2  →  204
+PASS · Student created, listed and retrieved, marks updated to 97, record deleted.

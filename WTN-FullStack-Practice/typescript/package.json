@@ -1,0 +1,11 @@
+{
+  "name": "student-typescript",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "tsc --strict --target es2022 --outDir dist students.ts && node dist/students.js"
+  },
+  "devDependencies": {
+    "typescript": "~5.8.3"
+  }
+}

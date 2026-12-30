@@ -1,0 +1,556 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Campus Desk · Lab guide</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:#f6f8f9;color:#173641;font:16px/1.55 "Segoe UI",Arial,sans-serif}main,header>div,nav>div{max-width:1100px;padding:0 5%;margin:auto}header{background:#123039;color:white;padding:58px 0 44px}header p{color:#cfdee3;max-width:650px;font-size:18px}header small,.id{color:#8aebd7;font-weight:bold;letter-spacing:2px}h1{font-size:clamp(35px,6vw,59px);line-height:1.1;letter-spacing:-2px;margin:15px 0}a{color:#076a60;text-decoration:none;font-weight:600}a:hover{text-decoration:underline}nav{background:white;border-bottom:1px solid #dce6e9;position:sticky;top:0;z-index:2}nav>div{display:flex;gap:25px;overflow:auto;padding-top:16px;padding-bottom:16px;white-space:nowrap}h2{letter-spacing:-.8px;margin:32px 0 16px;font-size:30px}h3{margin:0;font-size:19px}section,article{background:white;border:1px solid #d7e3e6;border-radius:15px;margin:12px 0;padding:24px}article{display:grid;grid-template-columns:55px minmax(0,1fr);gap:10px}p{margin:8px 0 15px}.id{color:#11796f;font-size:13px}.links{display:flex;flex-wrap:wrap;gap:8px}.links a,code{padding:6px 10px;background:#e8f4f1;border-radius:6px;overflow-wrap:anywhere;font-size:14px}video,img{width:100%;border-radius:14px;display:block}video{max-height:570px;background:#112e36}li{margin:10px 0}summary{font-weight:600;cursor:pointer}details{padding:12px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 monospace}footer{margin:30px 0 60px;font-size:14px}.muted{color:#516b75;font-size:14px}.hero a{color:#a0f4e2;margin-right:20px}article p{color:#3e5963}article a{font-size:13px}
+@media(max-width:600px){article,section{display:block;padding:16px}nav>div{gap:17px}ol{padding-left:20px}h2{font-size:26px}header{padding:30px 0}}@media print{nav,video{display:none}article{break-inside:avoid}h2{break-after:avoid}}
+</style></head><body><header><div class="hero"><small>WIPRO TALENTNEXT &nbsp; / &nbsp; FULL STACK LABS</small><h1>Campus Desk</h1><p>Build a student management system from a first REST endpoint through a working microservices application.</p><a href="#launch">Run the project ↓</a><a href="#watch">Watch the demo ↓</a></div></header>
+<nav><div><a href="#launch">Setup</a><a href="#Backend">Backend</a><a href="#React">React</a><a href="#Angular">Angular</a><a href="#Capstone">Capstone</a><a href="#results">Test evidence</a></div></nav><main>
+<h2 id="launch">Start on your computer</h2>
+<section><h3>First run</h3><ol><li>Install JDK 17 or 21, Maven 3.9 and Node.js 22.12 or newer. Extract the entire ZIP before starting.</li>
+<li>In Windows, double-click <b>Start-Demo.cmd</b>. Alternatively, run <code>node tools/run.mjs demo</code> from the folder containing this page. The first build downloads the dependencies.</li>
+<li>Open the address printed by Vite, usually <a href="http://localhost:5173">localhost:5173</a>. Sign in as <b>admin</b> with the generated ADMIN_PASSWORD in the local <b>.env</b> file.</li>
+<li>In another terminal run <code>node tools/run.mjs seed</code> to populate the demo. Sign back in to see the records. Run <code>node tools/run.mjs angular</code> to open the second frontend on port 4200.</li></ol>
+<p>The demo uses H2 and resets at shutdown. For the full capstone, stop demo mode and run <code>node tools/run.mjs full</code> with Docker available. See the setup notes below for the separate MySQL and Kafka option.</p><details><summary>Full setup, Postman and troubleshooting</summary><pre># Campus Desk
+
+A Wipro TalentNext Student Management System lab project. Open **START-HERE.html** in your browser to see the 39 practice modules, source links, diagrams, test outputs and a recorded demonstration. The guide works offline. The first build needs the internet.
+
+## Run the basic version
+
+Install a JDK (17 or 21), Apache Maven 3.9 and Node.js 22.12+ with npm. Open a terminal in the extracted project folder, where this file lives. On Windows you can double-click **Start-Demo.cmd** instead of typing the first command.
+
+```sh
+node tools/run.mjs demo
+```
+
+The launcher builds and tests the Java project, generates a local **.env** file, starts the Spring Boot monolith with an in-memory H2 database and starts React. Wait for the Vite address and open http://localhost:5173. The first build can take several minutes. Keep the terminal open. If the port is busy, follow the URL printed by Vite.
+
+1. Open **.env** in a text editor. Sign in as **admin** with the value of **ADMIN_PASSWORD**. Use only the text after the equals sign. The other accounts are **faculty** and **student**. Passwords are unique to your copy.
+2. For sample records, run `node tools/run.mjs seed` in a second terminal in this same folder, then refresh and sign in again. This exercises the API and adds five fictional students, three courses and five scores to a clean database.
+3. Open **Students**, choose **Add student**, complete the form, and save. Search for the name, edit the marks, then delete the test record. Visit **Practice room** for the React component examples.
+4. To use Angular with the same API, run `node tools/run.mjs angular` in another terminal and open http://localhost:4200.
+5. Stop each running terminal with Ctrl+C. H2 data disappears on restart. Use the full setup below for persistent MySQL data, the registry, the circuit breaker and Kafka events.
+
+## Run the full capstone
+
+Use a local lab machine. Install Docker with Compose v2 for the database and broker. Stop demo mode first. Keep ports 3306, 8080–8083, 8761 and 9092 free. The three services run directly on the JDK. Docker runs only MySQL and Kafka.
+
+```sh
+node tools/run.mjs full
+```
+
+Once ready, use a second terminal for the full verification script. Wait for all three services to appear in Eureka. Discovery may need another refresh cycle before the first Feign call works.
+
+```sh
+node tools/run.mjs verify
+```
+
+Use a clean lab database for these scripts. They insert synthetic data and delete a temporary test student. The registration notification is retained. Existing records that use the same test email addresses are reused.
+
+| Address | Purpose |
+|---|---|
+| http://localhost:5173 | React capstone |
+| http://localhost:4200 | Angular lab after launching Angular |
+| http://localhost:8761 | Eureka registry |
+| http://localhost:8080/api | Gateway or monolith API base |
+| http://localhost:8081/swagger-ui/index.html | Student API and login |
+| http://localhost:8082/swagger-ui/index.html | Course API |
+| http://localhost:8083/swagger-ui/index.html | Marks API |
+| http://localhost:8080/api/swagger-ui/index.html | Swagger in demo mode only |
+
+For a second start after a successful build you can add `--built` to the launcher. Rebuild whenever the Java code changes. Java logs appear in **.runtime**. Stop the launcher with Ctrl+C. Run `docker compose down` to stop the supporting containers. Retain .env with the database volume. The database initialisation scripts run when a fresh volume is created.
+
+### Existing MySQL and Kafka
+
+Run `node tools/run.mjs init` to create .env. With a MySQL administrator account, execute **database/01-schema.sql**, create a local user named **campus** using MYSQL_PASSWORD from .env and give it rights on the three lab schemas. For a local user with host %, the grants for the two extra schemas are in **database/03-local-user.sql**. Grant access to studentdb as well. Use MySQL on 127.0.0.1 port 3306 and a single local Kafka broker on port 9092. Then run `node tools/run.mjs full --external`. Execute **database/02-verify.sql** to inspect the data after registering students. For the standalone JPA exercise, database/application.properties illustrates the same local MySQL settings for a monolith with a separate clean studentdb. With the environment variables exported, launch its executable JAR with --spring.config.additional-location=file:./database/ from the project root. The external setup is the one used to check MySQL and Kafka here.
+
+## Run the individual exercises
+
+| Lab | Commands |
+|---|---|
+| REST fundamentals | `node tools/run.mjs basic` then `node tools/basics.mjs` in another terminal. The standalone unauthenticated API listens on 8090. |
+| JUnit and MockMvc | From backend run `mvn test`. The integration tests use a separate H2 database. |
+| TypeScript | From typescript run `npm ci` then `npm start`. |
+| Node HTTP | From react run `node server.mjs`. Visit http://127.0.0.1:3001/students. |
+| React | With the API running, use the launcher or run `npm ci` and `npm run dev` in react. |
+| Angular | With the API running, use the launcher or run `npm ci` and `npm start` in angular. |
+| UI regression | On a fresh, seeded full setup, start Angular, the Node HTTP exercise and REST basics. Install Playwright with `npm install --prefix tools --no-save playwright` and `npx --prefix tools playwright install chromium`. From the project root run `node --env-file=.env tools/browser-test.cjs`. It temporarily adds and deletes two records and saves screenshots in .runtime/ui. |
+
+## Postman and Swagger
+
+Import both JSON files from **postman**. Run the basics collection while port 8090 is active. For the Campus collection, set the local values of adminPassword, facultyPassword and studentPassword from .env. Run the entire collection in order. The first folder logs in and saves short-lived tokens. The other folders use IDs from earlier responses and clean up their own test records. No password or live JWT is distributed with these collections.
+
+In Swagger UI, execute POST /auth/login with username and password. Copy the returned token into **Authorize**. Execute GET /students. For separate course or marks Swagger pages, enter the same token. A 401 means login is required or has expired, while a 403 indicates insufficient permissions.
+
+## Project hand-in
+
+Review **documentation/PROJECT.md** and **documentation/GENAI.md**. The evidence in this package comes from local runs using fictional data. Reproduce the exercises yourself and follow the trainer&#x27;s AI disclosure and individual submission rules. Use your own name and explain your work in your own words.
+
+When ready to submit, create a repository in your own GitHub account as directed by your trainer. Check that .env, .runtime, target, dist and node_modules are excluded, then commit the source and add your actual repository URL to the submission. The ZIP contains a local Git repository with a single generated baseline commit under the name Campus Desk Lab. No remote repository is configured. If the extraction utility hides or omits .git, you can initialise a repository from the extracted source. The module folders link to the shared implementations. Submit the whole project so the links keep working.
+
+## Troubleshooting
+
+- Check `java -version`, `javac -version`, `mvn -version`, `node -v` and `npm -v`. Use a JDK, including its compiler.
+- Avoid running both backends on port 8080. When switching, stop the original terminal and wait for shutdown. Check .runtime logs for conflicts.
+- A first start downloads dependencies. If it stops, check your connection and registry access before trying again.
+- When using full mode, wait for healthy MySQL and Kafka containers. A 503 right after launch can mean that discovery is still refreshing.
+- Use synthetic data only. The sample uses local HTTP, generated accounts and a shared JWT secret for an isolated classroom lab. Never commit .env or expose these services publicly.
+</pre></details><details><summary>Project report and demonstration steps</summary><pre># Campus Desk project report
+
+## Problem and scope
+
+A college needs a consistent way to register students, maintain courses and enter marks. Separate lists can repeat roll numbers, accept invalid scores and delay notification of new registrations. Campus Desk validates data at the API, groups student records by department and lets faculty record course scores.
+
+React is the capstone frontend. Angular is an independent implementation of the Student Management lab. The two interfaces share the API. The monolith combines student, department, course and marks modules. The distributed version allows the course application to restart without stopping registration.
+
+![Monolith](monolith.svg)
+
+![Services](microservices.svg)
+
+## Design and responsibilities
+
+| Component | Responsibility |
+|---|---|
+| Gateway | Routes /api/students, /api/auth and /api/departments to Student Service, /api/courses to Course Service and /api/marks and /api/notifications to Marks Service. The /api prefix is removed. |
+| Eureka | Registers instances and lets the gateway and the course client look them up by name. |
+| Student Service | Issues signed JWTs, validates student input, manages department membership and publishes registration events after the transaction commits. |
+| Course Service | Maintains a catalogue with a unique code, title and credits. |
+| Marks Service | Stores one score per student and course pair. A Kafka consumer stores registration notices keyed by student ID. |
+| Resilience4J | Wraps the OpenFeign catalogue request. A fallback keeps the rest of the dashboard available during a course outage. |
+
+## Data model
+
+The JPA exercise has a one-to-one address, a many-to-one department and a many-to-many set of course names through student_enrolments. Those names are local enrolment snapshots. In the distributed model the independent catalogue contains its own IDs, codes and credits. No cross-schema foreign key links services. Student marks are an overall value entered in the student profile. Marks Service holds separate course-specific scores.
+
+| Schema | Tables |
+|---|---|
+| studentdb | students, departments, addresses, enrolled_courses, student_enrolments |
+| coursedb | courses |
+| marksdb | marks, notifications |
+
+## API examples
+
+All paths here are relative to the gateway base. Send a bearer JWT after login. GET, POST, PUT and DELETE support the student, course and mark resources. GET by ID, PUT and DELETE append the record ID. POST creates and returns a record with status 201. DELETE returns 204. A duplicate student produces 409, a missing student 404, and invalid marks 400.
+
+```json
+{
+  &quot;studentName&quot;: &quot;Nila Shah&quot;,
+  &quot;rollNumber&quot;: &quot;IT-031&quot;,
+  &quot;email&quot;: &quot;nila@example.org&quot;,
+  &quot;department&quot;: &quot;IT&quot;,
+  &quot;gender&quot;: &quot;Female&quot;,
+  &quot;marks&quot;: 87,
+  &quot;city&quot;: &quot;Hyderabad&quot;,
+  &quot;courses&quot;: [&quot;Databases&quot;, &quot;Java&quot;]
+}
+```
+
+Use POST /students for this example. Use GET /students?department=IT&amp;sort=marks&amp;direction=desc&amp;page=0&amp;size=5 to view the highest marks in IT. The min parameter is exclusive. GET /departments/results groups students by department using JPQL.
+
+## Roles and authentication
+
+| Account | Rights |
+|---|---|
+| admin | Create, read, edit and delete all student, course and score records. Read notifications and the circuit state. |
+| faculty | Read the student directory and catalogue, manage marks and read notifications and circuit state. |
+| student | Read the lab directory, course catalogue and scores. Cannot modify records or see notifications. |
+
+The token lives in frontend memory and expires in 30 minutes. Refreshing the page ends the local session. The shared Spring Security configuration checks signatures, issuer, expiry and role at each service. The lab uses one demonstration login per role. Deploying for a real college would require individual users, record-level access controls for students, encrypted transport and managed secrets.
+
+## Failure demonstration
+
+1. Start full mode, register a student, and get the ID. Log in as admin. Send GET /students/{id}/available-courses. Expect fallback false and CLOSED.
+2. Stop only the Course Service process. Identify it using .runtime/course-service.pid and confirm its Java command before stopping it. Leave the registry and gateway running.
+3. Make several identical requests. The first failed calls return a fallback. With a window of four and a minimum of two calls, a failure rate of 50% opens the circuit. Inspect GET /students/breaker.
+4. Restart the service in the project folder with `node tools/restart-course.mjs`. After ten seconds the next eligible call enters HALF_OPEN. Allow discovery time to update. Two successful probe calls close the circuit. Early probes may reopen it. Compare the trace in circuit-breaker.txt.
+
+## What to show in the demonstration
+
+Show the problem, diagrams and SQL schema. Sign in as admin and add a fictional student. Show the generated ID and the notice on the dashboard. Demonstrate a course and a score. Compare the faculty and student accounts. Use Postman to show rejected requests, Eureka for service registration, Swagger for the API and the outage procedure for fallback. Finish with test results and your own repository URL.
+
+## Limitations and further work
+
+- The marks API accepts positive numeric references. It does not validate the existence of those IDs across services or cascade deletes. Use valid IDs and remove related marks first.
+- Notification rows are an event history and remain after a student is deleted. The producer logs publishing failures. A durable outbox and retry policy would be needed to guarantee delivery during a broker outage.
+- The lab uses a single Kafka broker, one registry and a shared local MySQL instance. These choices keep the exercise reproducible on a personal computer.
+</pre></details></section><h2 id="watch">Recorded walkthrough</h2><video controls preload="metadata" poster="screenshots/02-dashboard.png" src="documentation/Campus-Desk-Demo.mp4"></video><p class="muted">54 seconds · Silent browser recording with captions · Fictional student data</p><h2>Architecture</h2><section><img alt="Gateway, services, databases and registration events" src="documentation/microservices.svg"><details><summary>Compare the monolith</summary><img src="documentation/monolith.svg" alt="Four modules in one process"></details></section><h2>Exercise guide</h2><p>The worksheet contains 39 topic groups. D numbers follow its suggested folder examples. The React integration and evaluation are grouped together, so there is no separate D23 topic. C01–C07 cover the capstone. Source files open in a browser or your editor.</p><h2 id="Backend">Backend <span class="muted"> / 13 modules</span></h2><article><b class="id">D01</b><div><h3>Spring REST</h3><p>Run the standalone app on 8090. Create, list, retrieve, replace and delete the five-field student record. An atomic counter generates IDs. The first Postman collection repeats all five calls.</p><div class="links"><a href="backend/rest-basics/src/main/java/edu/wtn/basics/StudentController.java">StudentController.java</a><a href="postman/01-Basics.postman_collection.json">01-Basics.postman_collection.json</a><a href="documentation/basic-check.txt">basic-check.txt</a></div></div></article><article><b class="id">D02</b><div><h3>Spring Data JPA</h3><p>Create studentdb, inspect the datasource settings and use the repository to save, list, find and delete. The integration test also calls the three derived finder methods. Run the verification SQL to inspect MySQL.</p><div class="links"><a href="database/01-schema.sql">01-schema.sql</a><a href="database/application.properties">application.properties</a><a href="backend/common/src/main/java/edu/wtn/shared/Launch.java">Launch.java</a><a href="backend/student-service/src/main/java/edu/wtn/student/StudentRepository.java">StudentRepository.java</a><a href="backend/student-service/src/test/java/edu/wtn/student/StudentApiTest.java">StudentApiTest.java</a><a href="documentation/mysql-output.txt">mysql-output.txt</a></div></div></article><article><b class="id">D03</b><div><h3>Advanced JPA</h3><p>Sort by marks or name, request a page and filter by department. Follow the address, department and course mappings in the entity. Compare the JPQL average to the SQL result.</p><div class="links"><a href="backend/student-service/src/main/java/edu/wtn/student/Student.java">Student.java</a><a href="backend/student-service/src/main/java/edu/wtn/student/Department.java">Department.java</a><a href="backend/student-service/src/main/java/edu/wtn/student/Course.java">Course.java</a><a href="backend/student-service/src/main/java/edu/wtn/student/Address.java">Address.java</a><a href="backend/student-service/src/main/java/edu/wtn/student/StudentRepository.java">StudentRepository.java</a><a href="documentation/full-check.txt">full-check.txt</a></div></div></article><article><b class="id">D04</b><div><h3>Validation and exceptions</h3><p>Send a blank name, an invalid email or marks outside 0–100. Inspect field-level errors. Try a duplicate email and a missing ID to compare 400, 409 and 404 responses.</p><div class="links"><a href="backend/student-service/src/main/java/edu/wtn/student/StudentInput.java">StudentInput.java</a><a href="backend/student-service/src/main/java/edu/wtn/student/StudentErrors.java">StudentErrors.java</a><a href="backend/common/src/main/java/edu/wtn/shared/Errors.java">Errors.java</a><a href="backend/student-service/src/test/java/edu/wtn/student/StudentApiTest.java">StudentApiTest.java</a></div></div></article><article><b class="id">D05</b><div><h3>Spring testing</h3><p>Run mvn test from backend. Follow Mockito stubbing and verification in the service tests. The MockMvc tests obtain a JWT and exercise CRUD, validation, permissions and queries.</p><div class="links"><a href="backend/student-service/src/test/java/edu/wtn/student/StudentServiceTest.java">StudentServiceTest.java</a><a href="backend/student-service/src/test/java/edu/wtn/student/StudentApiTest.java">StudentApiTest.java</a><a href="documentation/junit-results.txt">junit-results.txt</a></div></div></article><article><b class="id">D06</b><div><h3>OpenAPI and Swagger</h3><p>Open the student Swagger UI, log in, authorise a bearer token and execute the annotated endpoints. Inspect required fields, response schemas, parameters and status codes.</p><div class="links"><a href="backend/student-service/src/main/java/edu/wtn/student/StudentController.java">StudentController.java</a><a href="backend/common/src/main/java/edu/wtn/shared/Security.java">Security.java</a><a href="screenshots/14-swagger.png">14-swagger.png</a></div></div></article><article><b class="id">D07</b><div><h3>Monolithic architecture</h3><p>Run demo mode. One launcher discovers the four functional modules and their repositories in a single JVM. Compare the two diagrams and the deployment notes.</p><div class="links"><a href="backend/monolith/src/main/java/edu/wtn/launchermonolith/MonolithApp.java">MonolithApp.java</a><a href="documentation/monolith.svg">monolith.svg</a><a href="documentation/CONTROLS.md">CONTROLS.md</a><a href="documentation/mono-check.txt">mono-check.txt</a></div></div></article><article><b class="id">D08</b><div><h3>Split into services</h3><p>Use three independent launchers and databases. Register on 8081, add a course on 8082 and record a score on 8083. The full check compares direct and gateway responses.</p><div class="links"><a href="backend/student-service/src/main/java/edu/wtn/launcherstudent/StudentApp.java">StudentApp.java</a><a href="backend/course-service/src/main/java/edu/wtn/launchercourse/CourseApp.java">CourseApp.java</a><a href="backend/marks-service/src/main/java/edu/wtn/launchermarks/MarksApp.java">MarksApp.java</a><a href="tools/check.mjs">check.mjs</a><a href="documentation/full-check.txt">full-check.txt</a></div></div></article><article><b class="id">D09</b><div><h3>Discovery and communication</h3><p>Check the Eureka dashboard. OpenFeign resolves course-service by its registered name. Spring Cloud LoadBalancer selects an instance for the available-courses request.</p><div class="links"><a href="backend/eureka-server/src/main/java/edu/wtn/infra/Registry.java">Registry.java</a><a href="backend/student-service/src/main/java/edu/wtn/student/CourseClient.java">CourseClient.java</a><a href="backend/student-service/src/main/java/edu/wtn/student/CourseAvailability.java">CourseAvailability.java</a><a href="screenshots/13-eureka.png">13-eureka.png</a></div></div></article><article><b class="id">D10</b><div><h3>API gateway</h3><p>Compare GET /students/1 on port 8081 with GET /api/students/1 on port 8080 using the same JWT. The gateway drops the first path segment before forwarding.</p><div class="links"><a href="backend/api-gateway/src/main/java/edu/wtn/infra/Gateway.java">Gateway.java</a><a href="backend/api-gateway/src/main/resources/application.properties">application.properties</a><a href="tools/check.mjs">check.mjs</a></div></div></article><article><b class="id">D11</b><div><h3>Circuit breaker</h3><p>Follow the outage procedure in the report. Compare the fallback response when the service is stopped with the two successful recovery probes after discovery refreshes.</p><div class="links"><a href="backend/student-service/src/main/java/edu/wtn/student/CourseAvailability.java">CourseAvailability.java</a><a href="documentation/circuit-breaker.txt">circuit-breaker.txt</a><a href="documentation/PROJECT.md">PROJECT.md</a></div></div></article><article><b class="id">D12</b><div><h3>Kafka registration events</h3><p>Create a student in full mode. After commit the producer sends an ID and a name to student-events. The marks consumer saves a notification. Refresh the dashboard and compare the database row.</p><div class="links"><a href="backend/student-service/src/main/java/edu/wtn/student/RegistrationProducer.java">RegistrationProducer.java</a><a href="backend/marks-service/src/main/java/edu/wtn/marks/Notifications.java">Notifications.java</a><a href="documentation/full-check.txt">full-check.txt</a><a href="screenshots/02-dashboard.png">02-dashboard.png</a></div></div></article><article><b class="id">D13</b><div><h3>GenAI and backend evaluation</h3><p>Review generated test cases, a debugging example, SQL results and code-review findings. Run the backend verification, inspect Swagger and collect the architecture and SQL files.</p><div class="links"><a href="documentation/GENAI.md">GENAI.md</a><a href="documentation/microservices.svg">microservices.svg</a><a href="database/02-verify.sql">02-verify.sql</a><a href="postman/02-Campus.postman_collection.json">02-Campus.postman_collection.json</a></div></div></article><h2 id="React">React <span class="muted"> / 9 modules</span></h2><article><b class="id">D14</b><div><h3>Project setup</h3><p>Inspect the Vite entry point, package scripts, source and public data. Open Practice room to see the Welcome component and five sample records. Vite is used for this build.</p><div class="links"><a href="react/package.json">package.json</a><a href="react/src/main.jsx">main.jsx</a><a href="react/src/Labs.jsx">Labs.jsx</a><a href="react/public/students.json">students.json</a></div></div></article><article><b class="id">D15</b><div><h3>Components and JSX</h3><p>Trace Header, Footer and StudentDetails. StudentList maps the five sample students to reusable StudentCard components. Check the practice room layout.</p><div class="links"><a href="react/src/App.jsx">App.jsx</a><a href="react/src/Labs.jsx">Labs.jsx</a><a href="screenshots/08-react-labs.png">08-react-labs.png</a></div></div></article><article><b class="id">D16</b><div><h3>Props and state</h3><p>Pass ID, name, department and marks as props. Increment the counter, enter comma-separated scores and search for a student. The demonstration uses an average of 40 as the pass threshold.</p><div class="links"><a href="react/src/Labs.jsx">Labs.jsx</a><a href="screenshots/08-react-labs.png">08-react-labs.png</a></div></div></article><article><b class="id">D17</b><div><h3>Events and lifecycle</h3><p>Compare onClick, onChange and onSubmit. Observe autofocus and the input ref. Open the browser console, increment the counter, then leave the page to see class and hook cleanup.</p><div class="links"><a href="react/src/Labs.jsx">Labs.jsx</a><a href="documentation/CONTROLS.md">CONTROLS.md</a></div></div></article><article><b class="id">D18</b><div><h3>Registration form</h3><p>Use Add student to submit name, roll number, email, department, gender and marks. Compare the state-controlled form with the uncontrolled search ref. Inspect a saved result and the validation behaviour.</p><div class="links"><a href="react/src/App.jsx">App.jsx</a><a href="react/src/Labs.jsx">Labs.jsx</a><a href="screenshots/04-registration.png">04-registration.png</a><a href="screenshots/05-updated.png">05-updated.png</a></div></div></article><article><b class="id">D19</b><div><h3>Higher-order components</h3><p>Compare a normal card, the two lists wrapped by withLogger and the child function that receives the count and increment action. Inspect the browser console.</p><div class="links"><a href="react/src/Labs.jsx">Labs.jsx</a><a href="documentation/CONTROLS.md">CONTROLS.md</a></div></div></article><article><b class="id">D20</b><div><h3>Context and routing</h3><p>Sign in and navigate between the home dashboard, students, courses and about pages. The layout checks the authentication context before rendering the nested outlet. Sign out and test a direct dashboard URL.</p><div class="links"><a href="react/src/App.jsx">App.jsx</a><a href="screenshots/01-login.png">01-login.png</a><a href="screenshots/02-dashboard.png">02-dashboard.png</a></div></div></article><article><b class="id">D21</b><div><h3>Nested routes and Node HTTP</h3><p>Click a name for the dynamic student ID route. Run the small Node server and request /students. It streams a JSON file and uses a Buffer for the unknown-route response.</p><div class="links"><a href="react/src/App.jsx">App.jsx</a><a href="react/server.mjs">server.mjs</a><a href="documentation/node-response.json">node-response.json</a><a href="screenshots/15-node.png">15-node.png</a></div></div></article><article><b class="id">D22</b><div><h3>React mini-project</h3><p>Use the shared fetch helper to register, list, search, update and delete students. The interface shows loading, request errors and saved results. The browser regression script reproduces the workflow.</p><div class="links"><a href="react/src/api.js">api.js</a><a href="react/src/App.jsx">App.jsx</a><a href="screenshots/03-students.png">03-students.png</a><a href="documentation/ui-checks.txt">ui-checks.txt</a></div></div></article><h2 id="Angular">Angular <span class="muted"> / 10 modules</span></h2><article><b class="id">D24</b><div><h3>TypeScript fundamentals</h3><p>Compile and run the students program. Compare a base Student with EngineeringStudent. The interface, array, loop, branch, constructor and overridden method produce two summaries.</p><div class="links"><a href="typescript/students.ts">students.ts</a><a href="documentation/typescript-output.txt">typescript-output.txt</a></div></div></article><article><b class="id">D25</b><div><h3>Angular CLI and project structure</h3><p>Install dependencies and run the Angular CLI through npm start. Locate the header, footer, home and student components. Review source, assets, startup and build configuration.</p><div class="links"><a href="angular/angular.json">angular.json</a><a href="angular/package.json">package.json</a><a href="angular/src/main.ts">main.ts</a><a href="documentation/CONTROLS.md">CONTROLS.md</a></div></div></article><article><b class="id">D26</b><div><h3>Components and bindings</h3><p>Open a student profile. Compare text interpolation, property binding on the card, click events and the two-way department filter. Check how a selection updates the parent.</p><div class="links"><a href="angular/src/app/dashboard.ts">dashboard.ts</a><a href="angular/src/app/dashboard.html">dashboard.html</a><a href="screenshots/10-profile.png">10-profile.png</a></div></div></article><article><b class="id">D27</b><div><h3>Directives and pipes</h3><p>Filter student cards by department. Inspect modern control flow, ngClass and ngStyle. Expand the examples on Home for legacy directives and currency. Other views format dates, case and numbers.</p><div class="links"><a href="angular/src/app/dashboard.html">dashboard.html</a><a href="angular/src/app/dashboard.ts">dashboard.ts</a><a href="angular/src/main.ts">main.ts</a></div></div></article><article><b class="id">D28</b><div><h3>Nested components</h3><p>Follow the parent table data into each StudentCard through the input. Click a card to emit the selected record to StudentComponent and display its email.</p><div class="links"><a href="angular/src/app/dashboard.ts">dashboard.ts</a><a href="angular/src/app/dashboard.html">dashboard.html</a><a href="screenshots/09-angular.png">09-angular.png</a></div></div></article><article><b class="id">D29</b><div><h3>Lifecycle methods</h3><p>Open the developer console with debug logging. Load, filter and leave the dashboard. Compare input changes, content and view checks, initial data loading and subscription cleanup.</p><div class="links"><a href="angular/src/app/dashboard.ts">dashboard.ts</a></div></div></article><article><b class="id">D30</b><div><h3>Services and dependency injection</h3><p>Inspect the root StudentService. The component injects it to access getStudents, getStudentById, addStudent, updateStudent and deleteStudent. The interceptor attaches the JWT.</p><div class="links"><a href="angular/src/app/student.service.ts">student.service.ts</a><a href="angular/src/app/dashboard.ts">dashboard.ts</a></div></div></article><article><b class="id">D31</b><div><h3>Routing and REST APIs</h3><p>Navigate to /home, /students, /students/:id and /add-student. RouterLink updates the outlet. HttpClient loads pages through the local proxy and reports loading or errors.</p><div class="links"><a href="angular/src/main.ts">main.ts</a><a href="angular/src/app/student.service.ts">student.service.ts</a><a href="angular/proxy.json">proxy.json</a><a href="screenshots/10-profile.png">10-profile.png</a></div></div></article><article><b class="id">D32</b><div><h3>Registration forms</h3><p>Submit an empty reactive form and inspect validation messages. Switch to the template-driven form. Both enforce required fields, length, pattern, email and marks constraints before saving.</p><div class="links"><a href="angular/src/app/forms.ts">forms.ts</a><a href="angular/src/app/forms.html">forms.html</a><a href="screenshots/11-form-validation.png">11-form-validation.png</a><a href="screenshots/12-template-form.png">12-template-form.png</a></div></div></article><article><b class="id">D33</b><div><h3>Angular Material mini-project</h3><p>Use the toolbar and sidenav. Sort and page through the table, view a profile, save an edit and confirm a deletion. Material fields, buttons and dialogs support these actions.</p><div class="links"><a href="angular/src/app/dashboard.html">dashboard.html</a><a href="angular/src/app/dashboard.ts">dashboard.ts</a><a href="screenshots/09-angular.png">09-angular.png</a><a href="documentation/ui-checks.txt">ui-checks.txt</a></div></div></article><h2 id="Capstone">Capstone <span class="muted"> / 7 modules</span></h2><article><b class="id">C01</b><div><h3>Project design</h3><p>Read the problem statement and inspect the service boundaries. Map the React frontend, backend modules, SQL tables, REST paths and Kafka topic. The project contains separate source directories.</p><div class="links"><a href="documentation/PROJECT.md">PROJECT.md</a><a href="documentation/microservices.svg">microservices.svg</a><a href="database/01-schema.sql">01-schema.sql</a></div></div></article><article><b class="id">C02</b><div><h3>Backend development</h3><p>Inspect business rules in the three services. Run the full setup, then the second Postman collection and database checks. The basic REST app is separate from the capstone.</p><div class="links"><a href="backend/student-service/src/main/java/edu/wtn/student/StudentService.java">StudentService.java</a><a href="backend/course-service/src/main/java/edu/wtn/course/CourseService.java">CourseService.java</a><a href="backend/marks-service/src/main/java/edu/wtn/marks/MarksService.java">MarksService.java</a><a href="documentation/postman-campus.txt">postman-campus.txt</a></div></div></article><article><b class="id">C03</b><div><h3>Communication and security</h3><p>Log in as each role. Compare a request without a token, a prohibited operation and a valid write. JWT verification is enforced by each service. Inspect the registry and client calls.</p><div class="links"><a href="backend/student-service/src/main/java/edu/wtn/student/LoginController.java">LoginController.java</a><a href="backend/common/src/main/java/edu/wtn/shared/Security.java">Security.java</a><a href="backend/student-service/src/main/java/edu/wtn/student/CourseClient.java">CourseClient.java</a><a href="backend/student-service/src/test/java/edu/wtn/student/StudentApiTest.java">StudentApiTest.java</a><a href="screenshots/13-eureka.png">13-eureka.png</a></div></div></article><article><b class="id">C04</b><div><h3>React frontend</h3><p>Use the login, dashboard, student registration, course and marks screens. The bearer token is kept in memory. The Angular alternative covers the separate student dashboard assignment.</p><div class="links"><a href="react/src/App.jsx">App.jsx</a><a href="react/src/api.js">api.js</a><a href="screenshots/04-registration.png">04-registration.png</a><a href="screenshots/06-courses.png">06-courses.png</a><a href="screenshots/07-marks.png">07-marks.png</a></div></div></article><article><b class="id">C05</b><div><h3>Events and resilience</h3><p>Trace registration to a notification and compare normal, open and half-open circuit states. Use the report for the stop and restart exercise.</p><div class="links"><a href="backend/student-service/src/main/java/edu/wtn/student/RegistrationProducer.java">RegistrationProducer.java</a><a href="backend/marks-service/src/main/java/edu/wtn/marks/Notifications.java">Notifications.java</a><a href="backend/student-service/src/main/java/edu/wtn/student/CourseAvailability.java">CourseAvailability.java</a><a href="documentation/circuit-breaker.txt">circuit-breaker.txt</a></div></div></article><article><b class="id">C06</b><div><h3>Testing and debugging</h3><p>Compare the unit tests, API tests, SQL and browser checks. Review the resolved serialization issue and explain the difference between validation errors and authorisation failures.</p><div class="links"><a href="documentation/junit-results.txt">junit-results.txt</a><a href="documentation/postman-campus.txt">postman-campus.txt</a><a href="documentation/ui-checks.txt">ui-checks.txt</a><a href="documentation/GENAI.md">GENAI.md</a></div></div></article><article><b class="id">C07</b><div><h3>Demonstration and submission</h3><p>Watch the recorded walkthrough. Use the project report and architecture diagrams for your explanation. Include the source, scripts, collection, screenshots and your own GitHub URL when submitting.</p><div class="links"><a href="documentation/Campus-Desk-Demo.mp4">Campus-Desk-Demo.mp4</a><a href="documentation/PROJECT.md">PROJECT.md</a><a href="documentation/microservices.svg">microservices.svg</a><a href="postman/02-Campus.postman_collection.json">02-Campus.postman_collection.json</a></div></div></article><h2 id="results">Test evidence</h2><section><h3>9 Java tests and 34 Postman requests passed</h3><p>Both browser workflows were checked. Local MySQL and Kafka were run as separate processes. The Docker Compose option was not executed here.</p><details><summary>junit-results.txt</summary><pre>[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.98 s -- in edu.wtn.student.StudentServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.91 s -- in edu.wtn.student.StudentApiTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  45.819 s (Wall Clock)
+</pre></details><details><summary>postman-basics.txt</summary><pre>(node:2022) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+WTN · First REST exercise
+
+❏ 01 · REST fundamentals
+↳ Register
+  POST http://127.0.0.1:8090/students [201 Created, 304B, 40ms]
+  ✓  HTTP 201
+
+↳ List
+  GET http://127.0.0.1:8090/students [200 OK, 301B, 10ms]
+  ✓  HTTP 200
+
+↳ Retrieve
+  GET http://127.0.0.1:8090/students/2 [200 OK, 299B, 7ms]
+  ✓  HTTP 200
+
+↳ Replace
+  PUT http://127.0.0.1:8090/students/2 [200 OK, 299B, 7ms]
+  ✓  HTTP 200
+
+↳ Delete
+  DELETE http://127.0.0.1:8090/students/2 [204 No Content, 112B, 7ms]
+  ✓  HTTP 204
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │                5 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │                5 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                0 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │                5 │                0 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 189ms                                     │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 542B (approx)                            │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 14ms [min: 7ms, max: 40ms, s.d.: 12ms] │
+└───────────────────────────────────────────────────────────────┘
+</pre></details><details><summary>postman-campus.txt</summary><pre>(node:2042) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+WTN · Campus Desk through API Gateway
+
+❏ 01 · Sign in and test permissions
+↳ Anonymous access denied
+  GET http://127.0.0.1:8080/api/students [401 Unauthorized, 281B, 67ms]
+  ✓  HTTP 401
+
+↳ Login as admin
+  POST http://127.0.0.1:8080/api/auth/login [200 OK, 504B, 126ms]
+  ✓  HTTP 200
+
+↳ Login as faculty
+  POST http://127.0.0.1:8080/api/auth/login [200 OK, 513B, 113ms]
+  ✓  HTTP 200
+
+↳ Login as student
+  POST http://127.0.0.1:8080/api/auth/login [200 OK, 513B, 142ms]
+  ✓  HTTP 200
+
+↳ Student cannot add a course
+  POST http://127.0.0.1:8080/api/courses [403 Forbidden, 461B, 21ms]
+  ✓  HTTP 403
+
+❏ 02 · Student management
+↳ Create with relationships
+  POST http://127.0.0.1:8080/api/students [201 Created, 537B, 63ms]
+  ✓  HTTP 201
+
+↳ Reject duplicate
+  POST http://127.0.0.1:8080/api/students [409 Conflict, 338B, 24ms]
+  ✓  HTTP 409
+
+↳ Reject invalid marks and email
+  POST http://127.0.0.1:8080/api/students [400 Bad Request, 438B, 24ms]
+  ✓  HTTP 400
+
+↳ Get student
+  GET http://127.0.0.1:8080/api/students/10 [200 OK, 532B, 32ms]
+  ✓  HTTP 200
+
+↳ Update student
+  PUT http://127.0.0.1:8080/api/students/10 [200 OK, 532B, 63ms]
+  ✓  HTTP 200
+
+↳ Sort by marks
+  GET http://127.0.0.1:8080/api/students?sort=marks&amp;direction=desc&amp;page=0&amp;size=5 [200 OK, 1.83kB, 35ms]
+  ✓  HTTP 200
+
+↳ Department, name and score filter
+  GET http://127.0.0.1:8080/api/students?department=CSE&amp;q=Asha&amp;min=80&amp;sort=studentName [200 OK, 1.01kB, 46ms]
+  ✓  HTTP 200
+
+↳ Departments
+  GET http://127.0.0.1:8080/api/departments [200 OK, 352B, 36ms]
+  ✓  HTTP 200
+
+↳ JPQL report
+  GET http://127.0.0.1:8080/api/departments/results [200 OK, 427B, 30ms]
+  ✓  HTTP 200
+
+❏ 03 · Courses and marks
+↳ Create course
+  POST http://127.0.0.1:8080/api/courses [201 Created, 357B, 512ms]
+  ✓  HTTP 201
+
+↳ List courses
+  GET http://127.0.0.1:8080/api/courses [200 OK, 542B, 38ms]
+  ✓  HTTP 200
+
+↳ Read course
+  GET http://127.0.0.1:8080/api/courses/4 [200 OK, 352B, 45ms]
+  ✓  HTTP 200
+
+↳ Edit course
+  PUT http://127.0.0.1:8080/api/courses/4 [200 OK, 352B, 89ms]
+  ✓  HTTP 200
+
+↳ Faculty grades student
+  POST http://127.0.0.1:8080/api/marks [201 Created, 338B, 34ms]
+  ✓  HTTP 201
+
+↳ List marks
+  GET http://127.0.0.1:8080/api/marks [200 OK, 570B, 33ms]
+  ✓  HTTP 200
+
+↳ Read mark
+  GET http://127.0.0.1:8080/api/marks/6 [200 OK, 333B, 56ms]
+  ✓  HTTP 200
+
+↳ Faculty updates score
+  PUT http://127.0.0.1:8080/api/marks/6 [200 OK, 333B, 55ms]
+  ✓  HTTP 200
+
+↳ Notifications
+  GET http://127.0.0.1:8080/api/notifications [200 OK, 1.12kB, 32ms]
+  ✓  HTTP 200
+
+↳ Check circuit state
+  GET http://127.0.0.1:8080/api/students/breaker [200 OK, 304B, 18ms]
+  ✓  HTTP 200
+
+↳ Request course catalogue
+  GET http://127.0.0.1:8080/api/students/10/available-courses [200 OK, 588B, 47ms]
+  ✓  HTTP 200
+
+❏ 04 · Remove only the test records
+↳ Delete the mark
+  DELETE http://127.0.0.1:8080/api/marks/6 [204 No Content, 234B, 78ms]
+  ✓  HTTP 204
+
+↳ Delete the course
+  DELETE http://127.0.0.1:8080/api/courses/4 [204 No Content, 234B, 59ms]
+  ✓  HTTP 204
+
+↳ Delete the student
+  DELETE http://127.0.0.1:8080/api/students/10 [204 No Content, 234B, 46ms]
+  ✓  HTTP 204
+
+↳ Confirm missing student
+  GET http://127.0.0.1:8080/api/students/10 [404 Not Found, 331B, 19ms]
+  ✓  HTTP 404
+
+┌─────────────────────────┬───────────────────┬───────────────────┐
+│                         │          executed │            failed │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              iterations │                 1 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│                requests │                29 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│            test-scripts │                29 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│      prerequest-scripts │                 0 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              assertions │                29 │                 0 │
+├─────────────────────────┴───────────────────┴───────────────────┤
+│ total run duration: 2.7s                                        │
+├─────────────────────────────────────────────────────────────────┤
+│ total data received: 6.14kB (approx)                            │
+├─────────────────────────────────────────────────────────────────┤
+│ average response time: 68ms [min: 18ms, max: 512ms, s.d.: 89ms] │
+└─────────────────────────────────────────────────────────────────┘
+</pre></details><details><summary>full-check.txt</summary><pre>POST /auth/login → 200
+POST /auth/login → 200
+POST /auth/login → 200
+GET /students → 401
+POST /students → 403
+POST /students → 400
+GET /students/9000000 → 404
+GET /students?size=100 → 200
+POST /students → 201
+POST /students → 201
+POST /students → 201
+POST /students → 201
+POST /students → 201
+POST /students → 409
+GET /students/1 → 200
+POST /students → 201
+PUT /students/6 → 200
+DELETE /students/6 → 204
+GET /students?sort=marks&amp;direction=desc&amp;size=2&amp;department=CSE&amp;min=80 → 200
+GET /departments/results → 200
+Department report [
+  { average: 82.5, department: &#x27;CSE&#x27;, total: 2 },
+  { average: 86.5, department: &#x27;ECE&#x27;, total: 2 },
+  { average: 96, department: &#x27;IT&#x27;, total: 1 }
+]
+GET /courses → 200
+POST /courses → 201
+POST /courses → 201
+POST /courses → 201
+GET /marks → 200
+POST /marks → 201
+POST /marks → 201
+POST /marks → 201
+POST /marks → 201
+POST /marks → 201
+POST /marks → 403
+GET /students/1 → 200
+GET /courses → 200
+GET /marks → 200
+GET /notifications → 200
+Kafka delivery confirmed: Lab sample registered. A marks record can now be added.
+GET /students/1/available-courses → 200
+Course client CLOSED false
+PASS · all requested checks completed
+</pre></details><details><summary>circuit-breaker.txt</summary><pre>Before outage
+{&quot;courses&quot;:[{&quot;id&quot;:1,&quot;code&quot;:&quot;CS101&quot;,&quot;title&quot;:&quot;Java programming&quot;,&quot;credits&quot;:4},{&quot;id&quot;:2,&quot;code&quot;:&quot;CS203&quot;,&quot;title&quot;:&quot;Database systems&quot;,&quot;credits&quot;:3},{&quot;id&quot;:3,&quot;code&quot;:&quot;CS310&quot;,&quot;title&quot;:&quot;Web development&quot;,&quot;credits&quot;:4}],&quot;state&quot;:&quot;CLOSED&quot;,&quot;fallback&quot;:false}
+Course service stopped
+{&quot;fallback&quot;:true,&quot;message&quot;:&quot;Course catalogue temporarily unavailable. Please retry later.&quot;,&quot;courses&quot;:[],&quot;state&quot;:&quot;CLOSED&quot;}
+{&quot;fallback&quot;:true,&quot;message&quot;:&quot;Course catalogue temporarily unavailable. Please retry later.&quot;,&quot;courses&quot;:[],&quot;state&quot;:&quot;OPEN&quot;}
+{&quot;fallback&quot;:true,&quot;message&quot;:&quot;Course catalogue temporarily unavailable. Please retry later.&quot;,&quot;courses&quot;:[],&quot;state&quot;:&quot;OPEN&quot;}
+Course service restarted
+{&quot;fallback&quot;:true,&quot;message&quot;:&quot;Course catalogue temporarily unavailable. Please retry later.&quot;,&quot;courses&quot;:[],&quot;state&quot;:&quot;HALF_OPEN&quot;}
+{&quot;fallback&quot;:true,&quot;message&quot;:&quot;Course catalogue temporarily unavailable. Please retry later.&quot;,&quot;courses&quot;:[],&quot;state&quot;:&quot;OPEN&quot;}
+After registry refresh
+{&quot;courses&quot;:[{&quot;id&quot;:1,&quot;code&quot;:&quot;CS101&quot;,&quot;title&quot;:&quot;Java programming&quot;,&quot;credits&quot;:4},{&quot;id&quot;:2,&quot;code&quot;:&quot;CS203&quot;,&quot;title&quot;:&quot;Database systems&quot;,&quot;credits&quot;:3},{&quot;id&quot;:3,&quot;code&quot;:&quot;CS310&quot;,&quot;title&quot;:&quot;Web development&quot;,&quot;credits&quot;:4}],&quot;state&quot;:&quot;HALF_OPEN&quot;,&quot;fallback&quot;:false}
+{&quot;courses&quot;:[{&quot;id&quot;:1,&quot;code&quot;:&quot;CS101&quot;,&quot;title&quot;:&quot;Java programming&quot;,&quot;credits&quot;:4},{&quot;id&quot;:2,&quot;code&quot;:&quot;CS203&quot;,&quot;title&quot;:&quot;Database systems&quot;,&quot;credits&quot;:3},{&quot;id&quot;:3,&quot;code&quot;:&quot;CS310&quot;,&quot;title&quot;:&quot;Web development&quot;,&quot;credits&quot;:4}],&quot;state&quot;:&quot;CLOSED&quot;,&quot;fallback&quot;:false}
+State transition from CLOSED to OPEN
+State transition from OPEN to HALF_OPEN
+State transition from HALF_OPEN to OPEN
+State transition from OPEN to HALF_OPEN
+State transition from HALF_OPEN to CLOSED
+</pre></details><details><summary>mysql-output.txt</summary><pre>+------------+--------------+------------+-------+
+| student_id | student_name | department | marks |
++------------+--------------+------------+-------+
+|          3 | Isha Nair    | IT         |    96 |
+|          1 | Anika Rao    | CSE        |    92 |
+|          5 | Tara Iyer    | ECE        |    89 |
+|          2 | Dev Mehta    | ECE        |    84 |
+|          4 | Rohan Sen    | CSE        |    73 |
++------------+--------------+------------+-------+
++------+----------+---------------+
+| name | students | average_marks |
++------+----------+---------------+
+| CSE  |        2 |         82.50 |
+| ECE  |        2 |         86.50 |
+| IT   |        1 |         96.00 |
++------+----------+---------------+
++------------+--------------+-------------------+-------------+--------+-------+------------+---------------+
+| student_id | student_name | email             | roll_number | gender | marks | address_id | department_id |
++------------+--------------+-------------------+-------------+--------+-------+------------+---------------+
+|          1 | Anika Rao    | anika@example.org | CS-101      | Female |    92 |          1 |             1 |
+|          2 | Dev Mehta    | dev@example.org   | CS-102      | Male   |    84 |          2 |             2 |
+|          3 | Isha Nair    | isha@example.org  | CS-103      | Female |    96 |          3 |             3 |
+|          5 | Tara Iyer    | tara@example.org  | CS-105      | Female |    89 |          5 |             2 |
++------------+--------------+-------------------+-------------+--------+-------+------------+---------------+
++----+-------+------------------+---------+
+| id | code  | title            | credits |
++----+-------+------------------+---------+
+|  1 | CS101 | Java programming |       4 |
+|  2 | CS203 | Database systems |       3 |
+|  3 | CS310 | Web development  |       4 |
++----+-------+------------------+---------+
++----+------------+-----------+-------+
+| id | student_id | course_id | score |
++----+------------+-----------+-------+
+|  1 |          1 |         1 |    92 |
+|  2 |          2 |         2 |    84 |
+|  3 |          3 |         3 |    96 |
+|  4 |          4 |         1 |    73 |
+|  5 |          5 |         2 |    89 |
++----+------------+-----------+-------+
++------------+---------------------------------------------------------+
+| student_id | message                                                 |
++------------+---------------------------------------------------------+
+|          1 | Anika Rao registered. A marks record can now be added.  |
+|          2 | Dev Mehta registered. A marks record can now be added.  |
+|          3 | Isha Nair registered. A marks record can now be added.  |
+|          4 | Rohan Sen registered. A marks record can now be added.  |
+|          5 | Tara Iyer registered. A marks record can now be added.  |
+|          6 | Lab sample registered. A marks record can now be added. |
++------------+---------------------------------------------------------+
+</pre></details><details><summary>ui-checks.txt</summary><pre>PASS React validation, create, search, update and delete
+PASS Angular filter, view, create, update, delete and form toggle
+</pre></details><details><summary>GENAI.md</summary><pre># GenAI lab and verification notes
+
+The following examples show where to use an assistant and how to check its suggestions. The code, explanations, examples and tests in this project were prepared with AI assistance.
+
+## 1. Generate and run tests
+
+Prompt — Suggest positive, boundary and negative tests for registering a student with marks from 0 to 100. Give the expected HTTP status.
+
+| Input | Expected result | How to verify |
+|---|---|---|
+| Fresh email, roll number and marks of 90 | 201, generated student ID | StudentApiTest.crudAndQueries |
+| Same student twice | 409 | StudentApiTest.crudAndQueries |
+| Empty name, malformed email, marks 101 | 400, field errors | StudentApiTest.badData |
+| Delete missing student | 404 | GET after DELETE in the Campus Postman collection checks the missing resource. A separate DELETE on that ID exercises the same exception. |
+| Student account attempts a write | 403 | StudentApiTest.permissions |
+| Marks 0 then 100 | Both valid | Repeat the Postman update with each boundary value. Values −1 and 101 should fail. |
+
+See junit-results.txt and postman-campus.txt for the executed checks. The manual boundary examples are suggestions for further testing.
+
+## 2. Diagnose a failed test
+
+Prompt — The student was saved but MockMvc reports “No value at JSON path $.courses.length()”. What could cause this?
+
+The field representing the many-to-many relationship was ignored during JSON serialization. Jackson also ignored the getter for the same logical property. The solution keeps the entity graph private and explicitly exposes the public list of names through a JSON property. The service loads the collection before its transaction ends. The revised test confirms that a record with two courses returns both.
+
+Another issue occurred when Eureka advertised a network address that the local gateway could not reach. The launcher now advertises the loopback address for this single-machine setup.
+
+## 3. Generate and verify SQL
+
+Prompt — Find the student count and average marks in each department, returning one row per department.
+
+```sql
+SELECT d.name, COUNT(*) AS students, ROUND(AVG(s.marks),2) AS average_marks
+FROM studentdb.students s JOIN studentdb.departments d ON s.department_id=d.id
+GROUP BY d.name;
+```
+
+The five sample rows produce CSE 82.50, ECE 86.50 and IT 96.00. The CSE scores are 92 and 73, so (92 + 73) / 2 = 82.5. Compare mysql-output.txt with the department report in full-check.txt. They agree.
+
+## 4. Review the service class
+
+Prompt — Review StudentService for duplicate data, transaction boundaries, pagination and event delivery. Identify one fix and one remaining risk.
+
+The email and roll-number checks provide a readable conflict response. Database unique constraints protect concurrent writes. Paging avoids fetching the whole roster. The student list uses batch loading for course names. Publishing occurs after the transaction commits, preventing a notice for a rolled-back insertion. A crash between commit and delivery can still lose an event. A transactional outbox is a possible extension.
+
+## 5. Document and explain the API
+
+Prompt — Describe the result of POST /students to a novice developer, including validation failures.
+
+The controller validates the incoming fields and invokes StudentService. The service resolves the department and course names and saves the record. A successful response contains the generated ID and returns HTTP 201. Invalid fields return 400 and duplicate data returns 409. Compare the annotated controller, Swagger operation and Postman tests before relying on a generated explanation.
+</pre></details><details><summary>CONTROLS.md</summary><pre># Component and architecture comparisons
+
+## React composition
+
+| Pattern | Source example | Why use it |
+|---|---|---|
+| Normal component | StudentCard | Props describe one student. The parent decides how many cards to render. |
+| Higher-order component | withLogger wraps StudentList and CourseList | Share mount and cleanup behaviour between components. |
+| Render prop | RenderCount supplies count and increment to its child function | Let the caller choose how to display the current count. |
+
+The controlled registration form reads values from React state. The practice search is uncontrolled. Its input retains the current text until the form submits, when a ref reads the value. The class lifecycle and effect examples log mount, change and cleanup in the browser console. The calculator uses an illustrative 40% average as the pass threshold. The worksheet does not supply a pass threshold.
+
+## Angular bindings
+
+The profile interpolates text using double braces. The card binds its title to an email, emits the selected student on click, and accepts an input property. The parent stores the selected record. ngModel synchronises the filter and template form. Reactive forms keep validators in the TypeScript class. The StudentService provider centralises HTTP calls and the interceptor adds the bearer token. The Home page contains a traditional directive comparison and currency formatting example. The dashboard demonstrates modern control flow and sorting.
+
+## Monolith and distributed services
+
+A monolith is packaged and deployed as a single process and can call its modules in memory. Here that is the monolith launcher, which scans the student, course and marks packages together. All repositories share one data source. Separating the services adds network calls, independent schemas, discovery, failure handling and observability needs. The gateway provides one API base. Direct requests to the three ports bypass the gateway but still require a valid JWT.
+
+## Files used in the frontend exercises
+
+In React, index.html loads src/main.jsx, which mounts App.jsx inside BrowserRouter. public contains the sample JSON. The Node HTTP lab streams that file to the client and returns a Buffer on an unknown route. In Angular, angular.json configures the build and assets, src/main.ts bootstraps the application and src/app contains services, forms and the dashboard. Both projects declare npm dependencies and scripts in package.json. Keep their lockfiles for reproducible installations.
+</pre></details></section><footer>Review the code and the training rules before submission. Add your own GitHub URL after publishing the project to your account. Keep the generated .env file private.</footer></main></body></html>
