@@ -1,0 +1,20 @@
+server: { port: ${ROOM_SERVICE_PORT:8103} }
+spring:
+  application: { name: room-service }
+  datasource:
+    url: ${ROOM_DB_URL:jdbc:mysql://localhost:3306/doctorsfarms_room?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${ROOM_DB_USERNAME:}
+    password: ${ROOM_DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${ROOM_DB_POOL_MAX:10}
+      minimum-idle: ${ROOM_DB_POOL_MIN:2}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+eureka:
+  client:
+    service-url: { defaultZone: "${EUREKA_URL:http://localhost:8761/eureka/}" }

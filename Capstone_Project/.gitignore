@@ -1,0 +1,53 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+backend/.env
+
+# Java/Maven build files
+target/
+*.class
+*.jar
+*.war
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Environment variable files are local secrets. Keep only the template files.
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Build and local runtime output
+build/
+**/build/
+inquiries.json
+**/inquiries.json
+
+# Maven Wrapper JARs are required project files.
+!**/.mvn/wrapper/maven-wrapper.jar

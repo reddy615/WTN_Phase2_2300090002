@@ -1,0 +1,20 @@
+server: { port: ${PAYMENT_SERVICE_PORT:8105} }
+spring:
+  application: { name: payment-service }
+  datasource:
+    url: ${PAYMENT_DB_URL:jdbc:mysql://localhost:3306/doctorsfarms_payment?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${PAYMENT_DB_USERNAME:}
+    password: ${PAYMENT_DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${PAYMENT_DB_POOL_MAX:10}
+      minimum-idle: ${PAYMENT_DB_POOL_MIN:2}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+eureka:
+  client:
+    service-url: { defaultZone: "${EUREKA_URL:http://localhost:8761/eureka/}" }
